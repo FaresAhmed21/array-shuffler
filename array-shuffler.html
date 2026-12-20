@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Array Shuffler - Final Prototype</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 40px; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        h2 { color: #1a73e8; margin-top: 0; border-bottom: 2px solid #e8eaed; padding-bottom: 10px; }
+        .input-group { margin-bottom: 1.2rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #3c4043; }
+        input { width: 100%; padding: 12px; border: 2px solid #dadce0; border-radius: 8px; box-sizing: border-box; }
+        input:focus { border-color: #1a73e8; outline: none; }
+        button { width: 100%; padding: 12px; background: #1a73e8; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: bold; margin-top: 10px; }
+        button:hover { background: #1557b0; }
+        #output { margin-top: 1.5rem; padding: 1rem; border-radius: 8px; display: none; line-height: 1.5; word-wrap: break-word; }
+        .success { background: #e6f4ea; border: 1px solid #1e8e3e; color: #137333; }
+        .error { background: #fce8e6; border: 1px solid #d93025; color: #a50e0e; }
+        small { color: #70757a; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Array Shuffler</h2>
+    
+    <div class="input-group">
+        <label>Input Numbers</label>
+        <input type="text" id="numsInput" placeholder="e.g. 1 1 2 2" oninput="clearOutput()">
+        <small>Numbers and spaces only.</small>
+    </div>
+
+    <div class="input-group">
+        <label>Value of n (Half Size)</label>
+        <input type="number" id="nInput" placeholder="2" oninput="clearOutput()">
+    </div>
+
+    <button onclick="runShuffle()">Execute Shuffle</button>
+
+    <div id="output"></div>
+</div>
+
+<script>
+    function clearOutput() {
+        const outputDiv = document.getElementById('output');
+        outputDiv.style.display = 'none';
+        outputDiv.innerHTML = '';
+    }
+
+    function runShuffle() {
+        const numsField = document.getElementById('numsInput');
+        const nField = document.getElementById('nInput');
+        const outputDiv = document.getElementById('output');
+
+        // 1. Get trimmed values
+        const numsRaw = numsField.value.trim();
+        const nRaw = nField.value.trim();
+
+        outputDiv.style.display = 'block';
+
+        // 2. Physical Empty Check
+        if (numsRaw.length === 0 || nRaw.length === 0) {
+            showError("Error: Fields cannot be empty!");
+            return;
+        }
+
+        // 3. Number-Only Validation (Regex)
+        // This checks if the string contains anything that isn't a digit or a space
+        if (/[^\d\s]/.test(numsRaw)) {
+            showError("Error: Input contains characters! Please enter numbers only.");
+            return;
+        }
+
+        // 4. Conversion
+        const nums = numsRaw.split(/\s+/).filter(x => x !== "").map(Number);
+        const n = parseInt(nRaw);
+
+        // 5. Logic Validation (2n check)
+        if (nums.length !== (2 * n)) {
+            showError(`Error: Size mismatch! You provided ${nums.length} numbers, but n=${n} requires exactly ${2 * n}.`);
+            return;
+        }
+
+        // 6. The Shuffle Logic (The Ruby Algorithm)
+        let result = [];
+        for (let i = 0; i < n; i++) {
+            result.push(nums[i]);     // First half
+            result.push(nums[i + n]); // Second half
+        }
+
+        // 7. Success Output
+        outputDiv.className = 'success';
+        outputDiv.innerHTML = `<strong>Success!</strong><br>Shuffled array: [${result.join(', ')}]`;
+    }
+
+    function showError(message) {
+        const outputDiv = document.getElementById('output');
+        outputDiv.className = 'error';
+        outputDiv.innerHTML = message;
+    }
+</script>
+
+</body>
+</html>
